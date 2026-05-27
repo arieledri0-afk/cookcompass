@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CookCompass</title>
+  <style>
+    :root {
+      --bg: #fff8ef;
+      --panel: #ffffff;
+      --ink: #2e2118;
+      --muted: #7c6a5b;
+      --line: #ead8c5;
+      --brand: #f26a3d;
+      --brand-dark: #c94d27;
+      --brand-soft: #ffe1d3;
+      --green: #1d9a72;
+      --green-soft: #dff5ea;
+      --yellow: #f2b84b;
+      --red: #d94b4b;
+      --shadow: 0 24px 60px rgba(89, 54, 30, 0.15);
+      --radius: 24px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(242, 106, 61, 0.16), transparent 34rem),
+        radial-gradient(circle at bottom right, rgba(29, 154, 114, 0.13), transparent 32rem),
+        var(--bg);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero-card,
+    .panel {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(234, 216, 197, 0.85);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero-card {
+      padding: 42px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 999px;
+      right: -72px;
+      top: -82px;
+      background: linear-gradient(135deg, var(--brand-soft), #fff1b8);
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 16px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 7vw, 5.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.08em;
+      margin-bottom: 20px;
+      max-width: 720px;
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      letter-spacing: -0.04em;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1.6;
+      max-width: 620px;
+      margin-bottom: 28px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .feature {
+      padding: 18px;
+      border-radius: 20px;
+      background: #fff6ee;
+      border: 1px solid var(--line);
+    }
+
+    .feature strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .feature span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .form-card {
+      padding: 28px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 14px;
+      background: #fffdfa;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px rgba(242, 106, 61, 0.14);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice {
+      position: relative;
+    }
+
+    .choice input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .choice span {
+      display: block;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fffdfa;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .choice input:checked + span {
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      border-color: var(--brand);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 16px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 12px 24px rgba(242, 106, 61, 0.26);
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--brand-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 28px rgba(242, 106, 61, 0.3);
+    }
+
+    .btn.secondary {
+      color: var(--ink);
+      background: #fff7ef;
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn.secondary:hover {
+      background: #fff0df;
+    }
+
+    .btn.ghost {
+      color: var(--brand-dark);
+      background: transparent;
+      box-shadow: none;
+      border: 1px solid var(--line);
+    }
+
+    .btn.danger {
+      background: var(--red);
+      box-shadow: 0 12px 24px rgba(217, 75, 75, 0.2);
+    }
+
+    .full {
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .logo {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      border-radius: 18px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand), var(--yellow));
+      font-weight: 1000;
+      box-shadow: 0 12px 24px rgba(242, 106, 61, 0.2);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-subtitle {
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .panel + .panel {
+      margin-top: 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: #fffaf3;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 1.8rem;
+      letter-spacing: -0.05em;
+    }
+
+    .progress-wrap {
+      padding: 20px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff3e8, #fffdf9);
+      border: 1px solid var(--line);
+    }
+
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-weight: 900;
+    }
+
+    .progress-bar {
+      height: 14px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #f4e1ce;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--brand), var(--yellow));
+      transition: width 0.4s ease;
+    }
+
+    .recipe-card {
+      display: grid;
+      gap: 16px;
+      padding: 22px;
+      border-radius: 24px;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(46, 33, 24, 0.92), rgba(115, 58, 33, 0.88)),
+        radial-gradient(circle at top right, rgba(242, 184, 75, 0.5), transparent 18rem);
+      min-height: 270px;
+    }
+
+    .recipe-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .recipe-card ul,
+    .recipe-card ol {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.55;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mini-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-form .input {
+      min-width: 0;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fffdfa;
+    }
+
+    .list-item.done {
+      color: var(--muted);
+      background: #f8f1e8;
+      text-decoration: line-through;
+    }
+
+    .icon-btn {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--muted);
+      background: #fff5eb;
+      border: 1px solid var(--line);
+      box-shadow: none;
+      font-weight: 900;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .day-card {
+      min-height: 116px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fffdfa;
+    }
+
+    .day-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--brand-dark);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .day-card textarea {
+      min-height: 58px;
+      padding: 9px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+    }
+
+    .log-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .log-form .wide {
+      grid-column: 1 / -1;
+    }
+
+    .photo-preview {
+      display: none;
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      margin-top: 10px;
+    }
+
+    .photo-preview.visible {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.92rem;
+    }
+
+    th {
+      color: var(--muted);
+      background: #fff6ee;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .thumb {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff6ee;
+    }
+
+    .empty {
+      padding: 18px;
+      border-radius: 18px;
+      color: var(--muted);
+      background: #fff6ee;
+      border: 1px dashed var(--line);
+      text-align: center;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(46, 33, 24, 0.58);
+    }
+
+    .modal.active {
+      display: grid;
+    }
+
+    .camera-card {
+      width: min(720px, 100%);
+      padding: 20px;
+      border-radius: 28px;
+      background: #fffaf3;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    video,
+    canvas {
+      width: 100%;
+      max-height: 420px;
+      border-radius: 22px;
+      background: #2e2118;
+      object-fit: cover;
+    }
+
+    .camera-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 20;
+      display: none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      color: #fff;
+      background: var(--ink);
+      box-shadow: var(--shadow);
+      font-weight: 800;
+    }
+
+    .toast.visible {
+      display: block;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid,
+      .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .week-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app-shell {
+        width: min(100% - 18px, 1180px);
+        padding-top: 12px;
+      }
+
+      .hero-card,
+      .panel,
+      .form-card {
+        padding: 18px;
+        border-radius: 20px;
+      }
+
+      .topbar,
+      .section-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .split,
+      .choice-row,
+      .stats-grid,
+      .feature-grid,
+      .log-form {
+        grid-template-columns: 1fr;
+      }
+
+      .week-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mini-form {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <section id="setupScreen" class="screen active">
+      <div class="hero">
+        <div class="hero-card">
+          <div class="hero-content">
+            <p class="eyebrow">CookCompass</p>
+            <h1>Plan better meals from what you already have.</h1>
+            <p class="lead">
+              Build a practical cooking routine with pantry tracking, recipe ideas, weekly meal planning,
+              shopping lists, and a photo-backed cooking log.
+            </p>
+            <div class="feature-grid">
+              <div class="feature">
+                <strong>Pantry first</strong>
+                <span>Turn staples into realistic recipe ideas.</span>
+              </div>
+              <div class="feature">
+                <strong>Weekly plan</strong>
+                <span>Map dinners before the week gets busy.</span>
+              </div>
+              <div class="feature">
+                <strong>Cooking streak</strong>
+                <span>Track dishes, ratings, notes, and photos.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form id="setupForm" class="panel form-card">
+          <h2>Set up your kitchen</h2>
+          <p class="brand-subtitle">A quick profile helps tailor recipes and weekly goals.</p>
+
+          <div class="field">
+            <label for="cookName">Your name</label>
+            <input class="input" id="cookName" required placeholder="Alex" />
+          </div>
+
+          <div class="split">
+            <div class="field">
+              <label for="weeklyGoal">Meals to cook per week</label>
+              <input class="input" id="weeklyGoal" required type="number" min="1" max="21" value="4" />
+            </div>
+            <div class="field">
+              <label for="budget">Weekly grocery budget</label>
+              <input class="input" id="budget" required type="number" min="0" placeholder="80" />
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="field">
+              <label for="level">Cooking level</label>
+              <select id="level" required>
+                <option value="Beginner">Beginner</option>
+                <option value="Comfortable">Comfortable</option>
+                <option value="Confident">Confident</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cuisine">Favorite cuisine</label>
+              <select id="cuisine" required>
+                <option value="Mediterranean">Mediterranean</option>
+                <option value="Mexican">Mexican</option>
+                <option value="Italian">Italian</option>
+                <option value="Asian inspired">Asian inspired</option>
+                <option value="Middle Eastern">Middle Eastern</option>
+                <option value="Comfort food">Comfort food</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Eating style</label>
+            <div class="choice-row">
+              <label class="choice">
+                <input type="radio" name="diet" value="Flexible" checked />
+                <span>Flexible</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="diet" value="Vegetarian" />
+                <span>Vegetarian</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pantrySeed">Current pantry staples</label>
+            <textarea id="pantrySeed" placeholder="rice, eggs, tomatoes, chickpeas, pasta, onions"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="whyCook">Why do you want to cook more?</label>
+            <textarea id="whyCook" placeholder="Save money, eat healthier, learn new dishes..."></textarea>
+          </div>
+
+          <button class="btn full" type="submit">Start Cooking Plan</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="dashboardScreen" class="screen">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">CC</div>
+          <div>
+            <h2 class="brand-title" id="welcomeTitle">CookCompass</h2>
+            <p class="brand-subtitle" id="profileLine">Your kitchen dashboard</p>
+          </div>
+        </div>
+        <div class="topbar">
+          <button class="btn secondary" id="generateRecipeBtn" type="button">Generate Recipe</button>
+          <button class="btn danger" id="resetBtn" type="button">Reset Data</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <span>Meals cooked</span>
+          <strong id="totalMeals">0</strong>
+        </div>
+        <div class="stat">
+          <span>Day streak</span>
+          <strong id="streakDays">0</strong>
+        </div>
+        <div class="stat">
+          <span>This week</span>
+          <strong id="weekMeals">0/0</strong>
+        </div>
+        <div class="stat">
+          <span>Shopping</span>
+          <strong id="shoppingCount">0</strong>
+        </div>
+      </div>
+
+      <div class="dashboard">
+        <div>
+          <section class="panel">
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <span>Progress to weekly cooking goal</span>
+                <span id="progressLabel">0%</span>
+              </div>
+              <div class="progress-bar" aria-hidden="true">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Tonight's recipe</h2>
+                <p class="brand-subtitle">Generated from your profile and pantry list.</p>
+              </div>
+              <button class="btn ghost" id="addRecipeToShoppingBtn" type="button">Add Missing Items</button>
+            </div>
+            <div id="recipeMount"></div>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Weekly meal plan</h2>
+                <p class="brand-subtitle">Write a meal idea for each day. Changes save automatically.</p>
+              </div>
+              <button class="btn secondary" id="clearPlanBtn" type="button">Clear Plan</button>
+            </div>
+            <div id="weekGrid" class="week-grid"></div>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Cook log</h2>
+                <p class="brand-subtitle">Save dishes, ratings, notes, and optional photos.</p>
+              </div>
+            </div>
+
+            <form id="logForm" class="log-form">
+              <div class="field">
+                <label for="logDate">Date</label>
+                <input class="input" id="logDate" type="date" required />
+              </div>
+              <div class="field">
+                <label for="dishName">Dish name</label>
+                <input class="input" id="dishName" required placeholder="Tomato chickpea skillet" />
+              </div>
+              <div class="field">
+                <label for="servings">Servings</label>
+                <input class="input" id="servings" type="number" min="1" value="2" required />
+              </div>
+              <div class="field">
+                <label for="rating">Rating</label>
+                <select id="rating" required>
+                  <option value="5">5 - Would cook again</option>
+                  <option value="4">4 - Good</option>
+                  <option value="3">3 - Fine</option>
+                  <option value="2">2 - Needs work</option>
+                  <option value="1">1 - Skip next time</option>
+                </select>
+              </div>
+              <div class="field wide">
+                <label for="notes">Notes</label>
+                <textarea id="notes" placeholder="What worked, what to change, substitutions..."></textarea>
+              </div>
+              <div class="field wide">
+                <label>Dish photo</label>
+                <div class="mini-form">
+                  <button class="btn secondary" id="openCameraBtn" type="button">Open Camera</button>
+                  <input class="input" id="photoUpload" type="file" accept="image/*" />
+                </div>
+                <img id="photoPreview" class="photo-preview" alt="Dish preview" />
+              </div>
+              <button class="btn wide" type="submit">Save Cooking Entry</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>History</h2>
+                <p class="brand-subtitle">Your cooking archive stays in this browser.</p>
+              </div>
+            </div>
+            <div id="historyMount"></div>
+          </section>
+        </div>
+
+        <aside>
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Pantry</h2>
+                <p class="brand-subtitle">Ingredients you already have.</p>
+              </div>
+            </div>
+            <form id="pantryForm" class="mini-form">
+              <input class="input" id="pantryItem" placeholder="Add ingredient" />
+              <button class="btn" type="submit">Add</button>
+            </form>
+            <ul id="pantryList" class="list"></ul>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Shopping list</h2>
+                <p class="brand-subtitle">Check off items as you shop.</p>
+              </div>
+              <button class="btn ghost" id="clearBoughtBtn" type="button">Clear Bought</button>
+            </div>
+            <form id="shoppingForm" class="mini-form">
+              <input class="input" id="shoppingItem" placeholder="Add item" />
+              <button class="btn" type="submit">Add</button>
+            </form>
+            <ul id="shoppingList" class="list"></ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="cameraModal" class="modal" aria-hidden="true">
+    <div class="camera-card">
+      <div class="section-head">
+        <div>
+          <h2>Take a dish photo</h2>
+          <p class="brand-subtitle">Use the snapshot in your cooking log.</p>
+        </div>
+      </div>
+      <video id="cameraVideo" autoplay playsinline></video>
+      <canvas id="cameraCanvas" hidden></canvas>
+      <div class="camera-actions">
+        <button class="btn secondary" id="cancelCameraBtn" type="button">Cancel</button>
+        <button class="btn" id="snapPhotoBtn" type="button">Snap Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "cookcompass:v1";
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+    const recipeIdeas = {
+      "Mediterranean": {
+        title: "Lemon Herb Pantry Bowl",
+        time: "30 min",
+        difficulty: "Easy",
+        missing: ["lemon", "fresh herbs", "yogurt"],
+        steps: [
+          "Cook a grain or warm leftover rice.",
+          "Saute pantry vegetables with olive oil, garlic, and spices.",
+          "Finish with lemon, herbs, and a spoon of yogurt."
+        ]
+      },
+      "Mexican": {
+        title: "Smoky Skillet Tacos",
+        time: "25 min",
+        difficulty: "Easy",
+        missing: ["tortillas", "lime", "avocado"],
+        steps: [
+          "Brown onions and your main pantry protein with cumin and smoked paprika.",
+          "Warm tortillas and add a quick crunchy topping.",
+          "Serve with lime, avocado, and any hot sauce you like."
+        ]
+      },
+      "Italian": {
+        title: "Rustic Tomato Pasta",
+        time: "28 min",
+        difficulty: "Easy",
+        missing: ["parmesan", "basil", "garlic"],
+        steps: [
+          "Boil pasta until just tender.",
+          "Simmer tomatoes with garlic, olive oil, and pantry vegetables.",
+          "Toss pasta through the sauce and finish with cheese or herbs."
+        ]
+      },
+      "Asian inspired": {
+        title: "Ginger Soy Rice Plate",
+        time: "35 min",
+        difficulty: "Medium",
+        missing: ["ginger", "soy sauce", "sesame oil"],
+        steps: [
+          "Cook rice or noodles and keep warm.",
+          "Stir fry vegetables and protein over high heat.",
+          "Glaze with soy, ginger, and a splash of sesame oil."
+        ]
+      },
+      "Middle Eastern": {
+        title: "Spiced Chickpea Tray Bake",
+        time: "40 min",
+        difficulty: "Easy",
+        missing: ["tahini", "cucumber", "pita"],
+        steps: [
+          "Roast chickpeas or vegetables with cumin, paprika, and olive oil.",
+          "Mix a quick tahini sauce with lemon and water.",
+          "Serve with fresh crunch, pita, or rice."
+        ]
+      },
+      "Comfort food": {
+        title: "One-Pan Cozy Casserole",
+        time: "45 min",
+        difficulty: "Medium",
+        missing: ["cheese", "breadcrumbs", "broth"],
+        steps: [
+          "Layer a starch, vegetables, and protein in a baking dish.",
+          "Add enough broth or sauce to keep everything tender.",
+          "Top with cheese or crumbs and bake until golden."
+        ]
+      }
+    };
+
+    let state = loadState();
+    let currentPhoto = "";
+    let cameraStream = null;
+
+    const setupScreen = document.getElementById("setupScreen");
+    const dashboardScreen = document.getElementById("dashboardScreen");
+    const setupForm = document.getElementById("setupForm");
+    const logForm = document.getElementById("logForm");
+    const pantryForm = document.getElementById("pantryForm");
+    const shoppingForm = document.getElementById("shoppingForm");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return initialState();
+        return { ...initialState(), ...JSON.parse(raw) };
+      } catch {
+        return initialState();
+      }
+    }
+
+    function initialState() {
+      return {
+        profile: null,
+        pantry: [],
+        shopping: [],
+        mealPlan: {},
+        logs: [],
+        activeRecipe: null
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      window.setTimeout(() => toast.classList.remove("visible"), 2400);
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function createId() {
+      if (globalThis.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function parseList(text) {
+      return text
+        .split(/[\n,]/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .map((name) => ({ id: createId(), name }));
+    }
+
+    function startApp() {
+      document.getElementById("logDate").value = todayISO();
+      if (state.profile) {
+        setupScreen.classList.remove("active");
+        dashboardScreen.classList.add("active");
+        if (!state.activeRecipe) generateRecipe(false);
+        render();
+      } else {
+        setupScreen.classList.add("active");
+        dashboardScreen.classList.remove("active");
+      }
+    }
+
+    function getWeekStart(date) {
+      const copy = new Date(date);
+      const day = copy.getDay() || 7;
+      copy.setHours(0, 0, 0, 0);
+      copy.setDate(copy.getDate() - day + 1);
+      return copy;
+    }
+
+    function mealsThisWeek() {
+      const start = getWeekStart(new Date());
+      const end = new Date(start);
+      end.setDate(start.getDate() + 7);
+      return state.logs.filter((log) => {
+        const date = new Date(log.date + "T00:00:00");
+        return date >= start && date < end;
+      }).length;
+    }
+
+    function calculateStreak() {
+      const cookedDates = new Set(state.logs.map((log) => log.date));
+      let streak = 0;
+      const cursor = new Date();
+      cursor.setHours(0, 0, 0, 0);
+
+      while (cookedDates.has(cursor.toISOString().slice(0, 10))) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      return streak;
+    }
+
+    function render() {
+      if (!state.profile) return;
+      renderHeader();
+      renderStats();
+      renderRecipe();
+      renderMealPlan();
+      renderPantry();
+      renderShopping();
+      renderHistory();
+    }
+
+    function renderHeader() {
+      document.getElementById("welcomeTitle").textContent = `Hi, ${state.profile.name}`;
+      document.getElementById("profileLine").textContent =
+        `${state.profile.level} cook | ${state.profile.cuisine} | ${state.profile.diet}`;
+    }
+
+    function renderStats() {
+      const weekCount = mealsThisWeek();
+      const goal = Number(state.profile.weeklyGoal);
+      const progress = Math.min(100, Math.round((weekCount / goal) * 100));
+      const openShopping = state.shopping.filter((item) => !item.done).length;
+
+      document.getElementById("totalMeals").textContent = state.logs.length;
+      document.getElementById("streakDays").textContent = calculateStreak();
+      document.getElementById("weekMeals").textContent = `${weekCount}/${goal}`;
+      document.getElementById("shoppingCount").textContent = openShopping;
+      document.getElementById("progressLabel").textContent = `${progress}%`;
+      document.getElementById("progressFill").style.width = `${progress}%`;
+    }
+
+    function generateRecipe(shouldRender = true) {
+      const profile = state.profile;
+      const pantryNames = state.pantry.map((item) => item.name);
+      const base = recipeIdeas[profile.cuisine] || recipeIdeas["Mediterranean"];
+      const main = pantryNames[0] || "pantry vegetables";
+      const helper = pantryNames[1] || (profile.diet === "Vegetarian" ? "beans" : "eggs");
+      const accent = pantryNames[2] || "onions";
+
+      state.activeRecipe = {
+        ...base,
+        title: `${base.title} with ${capitalize(main)}`,
+        ingredients: [main, helper, accent, ...base.missing],
+        generatedAt: Date.now()
+      };
+      saveState();
+      if (shouldRender) {
+        render();
+        showToast("Recipe idea generated");
+      }
+    }
+
+    function capitalize(value) {
+      return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+    }
+
+    function renderRecipe() {
+      const mount = document.getElementById("recipeMount");
+      const recipe = state.activeRecipe;
+      if (!recipe) {
+        mount.innerHTML = `<div class="empty">Generate a recipe to start planning dinner.</div>`;
+        return;
+      }
+
+      mount.innerHTML = `
+        <article class="recipe-card">
+          <div>
+            <div class="recipe-meta">
+              <span class="pill">${recipe.time}</span>
+              <span class="pill">${recipe.difficulty}</span>
+              <span class="pill">${state.profile.diet}</span>
+            </div>
+            <h2>${escapeHTML(recipe.title)}</h2>
+          </div>
+          <div>
+            <h3>Ingredients</h3>
+            <ul>${recipe.ingredients.map((item) => `<li>${escapeHTML(item)}</li>`).join("")}</ul>
+          </div>
+          <div>
+            <h3>Steps</h3>
+            <ol>${recipe.steps.map((step) => `<li>${escapeHTML(step)}</li>`).join("")}</ol>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderMealPlan() {
+      const mount = document.getElementById("weekGrid");
+      mount.innerHTML = days
+        .map((day) => `
+          <div class="day-card">
+            <strong>${day}</strong>
+            <textarea data-day="${day}" placeholder="Dinner idea">${escapeHTML(state.mealPlan[day] || "")}</textarea>
+          </div>
+        `)
+        .join("");
+
+      mount.querySelectorAll("textarea").forEach((textarea) => {
+        textarea.addEventListener("input", (event) => {
+          state.mealPlan[event.target.dataset.day] = event.target.value;
+          saveState();
+        });
+      });
+    }
+
+    function renderPantry() {
+      const list = document.getElementById("pantryList");
+      if (!state.pantry.length) {
+        list.innerHTML = `<li class="empty">Add pantry ingredients to personalize recipes.</li>`;
+        return;
+      }
+
+      list.innerHTML = state.pantry
+        .map((item) => `
+          <li class="list-item">
+            <span>${escapeHTML(item.name)}</span>
+            <button class="icon-btn" data-remove-pantry="${item.id}" type="button" aria-label="Remove ${escapeHTML(item.name)}">x</button>
+          </li>
+        `)
+        .join("");
+    }
+
+    function renderShopping() {
+      const list = document.getElementById("shoppingList");
+      if (!state.shopping.length) {
+        list.innerHTML = `<li class="empty">Add items manually or from generated recipes.</li>`;
+        return;
+      }
+
+      list.innerHTML = state.shopping
+        .map((item) => `
+          <li class="list-item ${item.done ? "done" : ""}">
+            <label>
+              <input type="checkbox" data-toggle-shopping="${item.id}" ${item.done ? "checked" : ""} />
+              ${escapeHTML(item.name)}
+            </label>
+            <button class="icon-btn" data-remove-shopping="${item.id}" type="button" aria-label="Remove ${escapeHTML(item.name)}">x</button>
+          </li>
+        `)
+        .join("");
+    }
+
+    function renderHistory() {
+      const mount = document.getElementById("historyMount");
+      if (!state.logs.length) {
+        mount.innerHTML = `<div class="empty">No cooking entries yet. Save your first meal above.</div>`;
+        return;
+      }
+
+      const rows = [...state.logs]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map((log) => `
+          <tr>
+            <td>${escapeHTML(log.date)}</td>
+            <td><strong>${escapeHTML(log.dish)}</strong><br><span class="brand-subtitle">${log.servings} servings</span></td>
+            <td>${log.rating}/5</td>
+            <td>${log.photo ? `<img class="thumb" src="${log.photo}" alt="${escapeHTML(log.dish)}" />` : "No photo"}</td>
+            <td>${escapeHTML(log.notes || "")}</td>
+            <td><button class="icon-btn" data-remove-log="${log.id}" type="button" aria-label="Delete log">x</button></td>
+          </tr>
+        `)
+        .join("");
+
+      mount.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Dish</th>
+              <th>Rating</th>
+              <th>Photo</th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function addShoppingItem(name) {
+      const clean = name.trim();
+      if (!clean) return;
+      const exists = state.shopping.some((item) => item.name.toLowerCase() === clean.toLowerCase());
+      if (!exists) state.shopping.push({ id: createId(), name: clean, done: false });
+    }
+
+    function escapeHTML(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    setupForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = new FormData(setupForm);
+      const diet = form.get("diet") || "Flexible";
+
+      state.profile = {
+        name: document.getElementById("cookName").value.trim(),
+        weeklyGoal: document.getElementById("weeklyGoal").value,
+        budget: document.getElementById("budget").value,
+        level: document.getElementById("level").value,
+        cuisine: document.getElementById("cuisine").value,
+        diet,
+        why: document.getElementById("whyCook").value.trim()
+      };
+      state.pantry = parseList(document.getElementById("pantrySeed").value);
+      generateRecipe(false);
+      saveState();
+      startApp();
+      showToast("Kitchen profile saved");
+    });
+
+    pantryForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("pantryItem");
+      const name = input.value.trim();
+      if (!name) return;
+      state.pantry.push({ id: createId(), name });
+      input.value = "";
+      saveState();
+      render();
+    });
+
+    shoppingForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("shoppingItem");
+      addShoppingItem(input.value);
+      input.value = "";
+      saveState();
+      render();
+    });
+
+    logForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      state.logs.push({
+        id: createId(),
+        date: document.getElementById("logDate").value,
+        dish: document.getElementById("dishName").value.trim(),
+        servings: document.getElementById("servings").value,
+        rating: document.getElementById("rating").value,
+        notes: document.getElementById("notes").value.trim(),
+        photo: currentPhoto
+      });
+      currentPhoto = "";
+      document.getElementById("photoPreview").classList.remove("visible");
+      logForm.reset();
+      document.getElementById("logDate").value = todayISO();
+      document.getElementById("servings").value = 2;
+      saveState();
+      render();
+      showToast("Cooking entry saved");
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (target.matches("[data-remove-pantry]")) {
+        state.pantry = state.pantry.filter((item) => item.id !== target.dataset.removePantry);
+        saveState();
+        render();
+      }
+
+      if (target.matches("[data-remove-shopping]")) {
+        state.shopping = state.shopping.filter((item) => item.id !== target.dataset.removeShopping);
+        saveState();
+        render();
+      }
+
+      if (target.matches("[data-remove-log]")) {
+        state.logs = state.logs.filter((log) => log.id !== target.dataset.removeLog);
+        saveState();
+        render();
+      }
+    });
+
+    document.addEventListener("change", (event) => {
+      const target = event.target;
+      if (target.matches("[data-toggle-shopping]")) {
+        const item = state.shopping.find((entry) => entry.id === target.dataset.toggleShopping);
+        if (item) item.done = target.checked;
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("generateRecipeBtn").addEventListener("click", () => generateRecipe(true));
+
+    document.getElementById("addRecipeToShoppingBtn").addEventListener("click", () => {
+      if (!state.activeRecipe) return;
+      const pantrySet = new Set(state.pantry.map((item) => item.name.toLowerCase()));
+      state.activeRecipe.ingredients
+        .filter((item) => !pantrySet.has(item.toLowerCase()))
+        .forEach(addShoppingItem);
+      saveState();
+      render();
+      showToast("Missing recipe items added");
+    });
+
+    document.getElementById("clearBoughtBtn").addEventListener("click", () => {
+      state.shopping = state.shopping.filter((item) => !item.done);
+      saveState();
+      render();
+    });
+
+    document.getElementById("clearPlanBtn").addEventListener("click", () => {
+      state.mealPlan = {};
+      saveState();
+      render();
+      showToast("Meal plan cleared");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Reset all CookCompass data in this browser?")) return;
+      state = initialState();
+      localStorage.removeItem(STORAGE_KEY);
+      startApp();
+    });
+
+    document.getElementById("photoUpload").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => setPhoto(reader.result);
+      reader.readAsDataURL(file);
+    });
+
+    function setPhoto(src) {
+      currentPhoto = src;
+      const preview = document.getElementById("photoPreview");
+      preview.src = src;
+      preview.classList.add("visible");
+    }
+
+    async function openCamera() {
+      const modal = document.getElementById("cameraModal");
+      const video = document.getElementById("cameraVideo");
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = cameraStream;
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+      } catch {
+        showToast("Camera access was not available");
+      }
+    }
+
+    function closeCamera() {
+      const modal = document.getElementById("cameraModal");
+      const video = document.getElementById("cameraVideo");
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+      }
+      video.srcObject = null;
+      modal.classList.remove("active");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("openCameraBtn").addEventListener("click", openCamera);
+    document.getElementById("cancelCameraBtn").addEventListener("click", closeCamera);
+
+    document.getElementById("snapPhotoBtn").addEventListener("click", () => {
+      const video = document.getElementById("cameraVideo");
+      const canvas = document.getElementById("cameraCanvas");
+      const context = canvas.getContext("2d");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      setPhoto(canvas.toDataURL("image/jpeg", 0.86));
+      closeCamera();
+      showToast("Photo added to entry");
+    });
+
+    startApp();
+  </script>
+</body>
+</html>
